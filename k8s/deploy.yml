@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orbitae-back
+  labels:
+    app: orbiate-back
+spec:
+  selector:
+    matchLabels:
+      app: orbitae-back
+  replicas: 2
+  template:
+    metadata:
+      labels:
+        app: orbitae-back
+    spec:
+      restartPolicy: Always
+      containers:
+        - name: orbitae-back
+          image: mtinet/orbitae-back
+          imagePullPolicy: Never
+          ports:
+          - containerPort: 3000
+          envFrom:
+            - secretRef:
+                name: orbitae-back-secret
+            - configMapRef:
+                name: orbitae-back-env
+          volumeMounts:
+            - mountPath: /pvc
+              name: orbitae-back-pvc
+#          resources:
+#            requests:
+#              cpu: "0.5"
+#              memory: 200Mi
+#            limits: 
+#              cpu: "0.8"
+#              memory: 400Mi
+#          livenessProbe:
+#            initialDelaySeconds: 10
+#            periodSeconds: 10
+#            failureThreshold: 2
+#            timeoutSeconds: 1
+#            successThreshold: 1
+#            httpGet:
+#             path: /
+#             port: 3000
+
+      volumes:
+        - name: orbitae-back-pvc
+          persistentVolumeClaim:
+            claimName: orbitae-back-pvc
+
